@@ -1,45 +1,63 @@
-name: Build Jarvis v3 APK
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Extract Jarvis v3 source
-        run: |
-          base64 -d jarvis_v3_source.txt > Jarvis-Assistant-v3.zip
-          unzip -o Jarvis-Assistant-v3.zip -x ".github/*"
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup Android SDK (API 34)
-        run: |
-          SDKMANAGER=$(command -v sdkmanager || find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager | head -n 1)
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.5'
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Jarvis-v3-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+name: Build Jarvis v3 Release APK
+​on:
+push:
+branches: [ main, master ]
+workflow_dispatch:
+inputs:
+drive_file_id:
+description: "Google Drive File ID for jarvis_src.json"
+required: false
+default: "118hsZEF7ur14sPSWOvINYh_G8aIah9F9"
+​permissions:
+contents: write
+​jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout code
+uses: actions/checkout@v4
+​- name: Fetch & Extract Jarvis v3 Source from Google Drive
+env:
+FILE_ID: {{ github.event.inputs.drive_file_id || '118hsZEF7ur14sPSWOvINYh_G8aIah9F9' }}
+run: |
+curl -fsSL "https://drive.google.com/uc?export=download&id={FILE_ID}" -o jarvis_src.json
+python3 - << 'EOF'
+import json, os
+with open("jarvis_src.json", "r", encoding="utf-8") as f:
+data = json.load(f)
+for rel_path, content in data["files"].items():
+if rel_path.startswith(".github/"):
+continue
+parent = os.path.dirname(rel_path)
+if parent:
+os.makedirs(parent, exist_ok=True)
+with open(rel_path, "w", encoding="utf-8") as out:
+out.write(content)
+print(f"Extracted {len(data['files'])} files for {data.get('app')} v{data.get('version')}")
+EOF
+​- name: Set up JDK 17
+uses: actions/setup-java@v4
+with:
+java-version: '17'
+distribution: 'temurin'
+​- name: Setup Android SDK (API 34)
+run: |
+SDKMANAGER=(command -v sdkmanager || find "{ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager | head -n 1)
+yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+"$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+​- name: Setup Gradle
+uses: gradle/actions/setup-gradle@v4
+with:
+gradle-version: '8.5'
+​- name: Build Signed Release APK
+run: gradle assembleRelease --stacktrace
+​- name: Rename Release APK
+run: cp app/build/outputs/apk/release/app-release.apk Jarvis-v3-latest.apk
+​- name: Publish APK to GitHub Release
+uses: softprops/action-gh-release@v2
+with:
+tag_name: v3.0
+name: Jarvis Assistant v3.0 (Offline Release)
+body: Direct signed Release APK — bina unzip kiye seedha install karein.
+files: Jarvis-v3-latest.apk
+make_latest: true
