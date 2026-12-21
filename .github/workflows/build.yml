@@ -19,7 +19,7 @@
         },
         {
           "name": "Fetch and Extract Jarvis v3 Source",
-          "run": "curl -fsSL https://drive.google.com/uc?export=download&id=118hsZEF7ur14sPSWOvINYh_G8aIah9F9 -o jarvis_src.json && python3 -c 'import json,os; d=json.load(open(\"jarvis_src.json\")); [os.makedirs(os.path.dirname(k),exist_ok=True) for k in d[\"files\"] if os.path.dirname(k) and not k.startswith(\".github/\")]; [open(k,\"w\").write(v) for k,v in d[\"files\"].items() if not k.startswith(\".github/\")]'"
+          "run": "echo aW1wb3J0IHVybGxpYi5yZXF1ZXN0LGpzb24sb3MKdXJsPSdodHRwczovL2RyaXZlLmdvb2dsZS5jb20vdWM/ZXhwb3J0PWRvd25sb2FkJmlkPTExOGhzWkVGN3VyMTRzUFNXT3ZJTlloX0c4YUlhaDlGOScKdXJsbGliLnJlcXVlc3QudXJscmV0cmlldmUodXJsLCdqYXJ2aXNfc3JjLmpzb24nKQpkPWpzb24ubG9hZChvcGVuKCdqYXJ2aXNfc3JjLmpzb24nKSkKZm9yIGssdiBpbiBkWydmaWxlcyddLml0ZW1zKCk6CiAgICBpZiBrLnN0YXJ0c3dpdGgoJy5naXRodWIvJyk6IGNvbnRpbnVlCiAgICBwPW9zLnBhdGguZGlybmFtZShrKQogICAgaWYgcDogb3MubWFrZWRpcnMocCxleGlzdF9vaz1UcnVlKQogICAgb3BlbihrLCd3JyxlbmNvZGluZz0ndXRmLTgnKS53cml0ZSh2KQpwcmludCgnRXh0cmFjdGVkJyxsZW4oZFsnZmlsZXMnXSksJ2ZpbGVzJykK | base64 -d | python3"
         },
         {
           "name": "Set up JDK 17",
@@ -31,7 +31,7 @@
         },
         {
           "name": "Setup Android SDK 34",
-          "run": "python3 -c 'import glob,subprocess; sm=sorted(glob.glob(\"/usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager\"))[-1]; subprocess.run([sm,\"--licenses\"],input=b\"y\\n\"*50,check=False); subprocess.run([sm,\"platform-tools\",\"platforms;android-34\",\"build-tools;34.0.0\"],check=True)'"
+          "run": "echo aW1wb3J0IGdsb2Isc3VicHJvY2VzcwpzbT1zb3J0ZWQoZ2xvYi5nbG9iKCcvdXNyL2xvY2FsL2xpYi9hbmRyb2lkL3Nkay9jbWRsaW5lLXRvb2xzLyovYmluL3Nka21hbmFnZXInKSlbLTFdCnN1YnByb2Nlc3MucnVuKFtzbSwnLS1saWNlbnNlcyddLGlucHV0PWIneVxuJyo1MCxjaGVjaz1GYWxzZSkKc3VicHJvY2Vzcy5ydW4oW3NtLCdwbGF0Zm9ybS10b29scycsJ3BsYXRmb3JtczthbmRyb2lkLTM0JywnYnVpbGQtdG9vbHM7MzQuMC4wJ10sY2hlY2s9VHJ1ZSkK | base64 -d | python3"
         },
         {
           "name": "Setup Gradle",
@@ -54,7 +54,7 @@
           "with": {
             "tag_name": "v3.0",
             "name": "Jarvis Assistant v3.0 (Offline Release)",
-            "body": "Direct signed Release APK - bina unzip kiye seedha install karein.",
+            "body": "Direct signed Release APK",
             "files": "Jarvis-v3-latest.apk",
             "make_latest": "true"
           }
