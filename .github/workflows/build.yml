@@ -14,7 +14,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract Jarvis v3 source
-        run: unzip -o Jarvis-Assistant-v3.zip -x ".github/*"
+        run: |
+            base64 -d jarvis_v3_source.txt > Jarvis-Assistant-v3.zip
+            unzip -o Jarvis-Assistant-v3.zip -x ".github/*"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
